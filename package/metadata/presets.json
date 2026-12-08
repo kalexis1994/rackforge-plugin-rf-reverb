@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "banks": [
+    {
+      "id": "factory",
+      "name": "Salas",
+      "order": 0
+    }
+  ],
+  "presets": [
+    {
+      "id": "estudio_cercano",
+      "name": "Estudio cercano",
+      "order": 0,
+      "bank": "factory",
+      "category": "Room",
+      "editable": false,
+      "tags": []
+    },
+    {
+      "id": "sala_calida",
+      "name": "Sala cálida",
+      "order": 1,
+      "bank": "factory",
+      "category": "Room",
+      "editable": false,
+      "tags": []
+    },
+    {
+      "id": "sala_brillante",
+      "name": "Sala brillante",
+      "order": 2,
+      "bank": "factory",
+      "category": "Room",
+      "editable": false,
+      "tags": []
+    }
+  ]
+}

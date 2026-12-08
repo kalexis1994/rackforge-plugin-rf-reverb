@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "pages": [
+    {
+      "id": "room",
+      "name": "Sala",
+      "order": 0
+    }
+  ],
+  "parameters": [
+    {
+      "id": "mix",
+      "name": "Mezcla",
+      "index": 0,
+      "order": 0,
+      "page": "room",
+      "suggested_control": "knob",
+      "flags": {
+        "automatable": true,
+        "advanced": false,
+        "modulatable": false,
+        "read_only": false
+      },
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 32,
+        "step": 1,
+        "taper": "linear",
+        "unit": "%"
+      }
+    },
+    {
+      "id": "decay",
+      "name": "Duración relativa",
+      "index": 1,
+      "order": 1,
+      "page": "room",
+      "suggested_control": "knob",
+      "flags": {
+        "automatable": true,
+        "advanced": false,
+        "modulatable": false,
+        "read_only": false
+      },
+      "kind": {
+        "type": "float",
+        "minimum": 50,
+        "maximum": 180,
+        "default": 100,
+        "step": 1,
+        "taper": "linear",
+        "unit": "%"
+      }
+    }
+  ]
+}
