@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RF-Reverb</title>
+  <link rel="stylesheet" href="play.css">
+  <script src="play.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><img src="../branding/banner.png" alt="RF-Reverb"></header>
+    <fieldset id="rooms" disabled>
+      <legend>Sala</legend>
+      <div id="programs"></div>
+    </fieldset>
+    <section id="controls" aria-label="Parámetros de reverberación"></section>
+    <p id="status" role="status">Conectando con RackForge…</p>
+  </main>
+  <template id="control">
+    <div class="control">
+      <div class="reading"><label></label><output></output></div>
+      <input type="range">
+      <div class="limits" aria-hidden="true"><span></span><span></span></div>
+    </div>
+  </template>
+</body>
+</html>

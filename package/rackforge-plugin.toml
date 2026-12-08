@@ -3,7 +3,7 @@ id = "org.rackforge.rf-reverb"
 name = "RF-Reverb"
 short_name = "Reverb"
 vendor = "RackForge Community"
-version = "0.1.0"
+version = "0.1.1"
 description = "Reverberación estéreo de salas y estudios con reflexiones geométricas y caída por bandas."
 kind = "effect"
 state_version = 1
@@ -24,6 +24,13 @@ banner = "branding/banner.png"
 splash = "branding/splash.png"
 background_color = "#112431"
 accent_color = "#E0B976"
+
+[web_ui]
+api_version = 1
+
+[[web_ui.surfaces]]
+kind = "play"
+entry = "web/play.html"
 
 [component]
 abi = "wasm-v1"
