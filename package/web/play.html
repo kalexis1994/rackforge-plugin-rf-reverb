@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,15 +12,15 @@
   <main>
     <header><h1>RF-Reverb</h1></header>
     <fieldset id="rooms" disabled>
-      <legend>Sala</legend>
-      <div id="programs"></div>
+      <legend>Room Preset</legend>
+      <select id="programs" aria-label="Room preset"></select>
     </fieldset>
-    <section id="controls" aria-label="Parámetros de reverberación"></section>
-    <p id="status" role="status">Conectando con RackForge…</p>
+    <section id="controls" aria-label="Reverb controls"></section>
+    <p id="status" role="status">Connecting to RackForge…</p>
   </main>
   <template id="control">
     <div class="control">
-      <div class="reading"><label></label><output></output></div>
+      <div class="reading"><label></label><span class="amount"><input type="number"><span class="unit" aria-hidden="true"></span></span></div>
       <input type="range">
       <div class="limits" aria-hidden="true"><span></span><span></span></div>
     </div>

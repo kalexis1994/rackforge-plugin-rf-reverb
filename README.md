@@ -1,30 +1,48 @@
 # RF-Reverb
 
-Efecto estéreo independiente para RackForge. Los programas de fábrica son **Estudio cercano**, **Sala cálida** y **Sala brillante**. Cada uno combina seis primeras reflexiones por trayecto estéreo con una red de ocho retardos cuyas pérdidas varían con la frecuencia.
+RF-Reverb is a stereo algorithmic reverb for RackForge. Six room geometries generate first-order reflections from source and receiver positions. An eight-line feedback network controls the late decay in three frequency bands.
 
-Instalar el archivo `.rfplugin` con el administrador de plugins de RackForge y agregar RF-Reverb a la cadena de efectos del instrumento. Concert Grand lo selecciona en Sala cálida al abrir una cadena nueva de PLAY en RackForge Standard 0.1.43. **Mezcla** recorre desde señal seca hasta retorno completamente húmedo. **Duración relativa** escala los tiempos de caída del programa. Los ajustes iniciales son 32 % de mezcla y 100 % de duración.
+## Factory presets
 
-## Panel de PLAY
+| Bank | Presets |
+| --- | --- |
+| Studios | Close Studio, Tracking Room, Live Room, Vocal Booth |
+| Concert Halls | Warm Hall, Bright Hall, Orchestral Stage, Velvet Hall |
+| Chambers | Recital Room, Wood Chamber, Stone Chapel |
+| Large Spaces | Cathedral Nave |
 
-Abrí **PLAY → FX → Panel** en la fila de **RF-Reverb**. El selector muestra la sala activa de esa instancia. Podés alternar entre **Estudio cercano**, **Sala cálida** y **Sala brillante** mientras tocás.
+Install the `.rfplugin` with the RackForge plugin manager. Open **PLAY → FX → RF-Reverb → Panel** to choose a preset or edit the return. RackForge Standard opens a new Concert Grand chain with Concert 275 and Warm Hall. The original three presets recall their original sound. Saved chains take precedence.
 
-- **Mezcla** va de 0 % (señal directa) a 100 % (solo reverberación).
-- **Duración relativa** ajusta la caída entre el 50 % y el 180 % de la duración propia de cada sala. Al elegir otro programa, Mezcla vuelve a 32 % y Duración relativa a 100 %.
+## Controls
 
-Los deslizadores admiten teclado, mouse y pantalla táctil. El interruptor **On/Off** de la cadena permite comparar el sonido con el efecto activado y en bypass.
+| Control | Range | What it changes |
+| --- | --- | --- |
+| Mix | 0–100% | Blend from direct signal to reverb only. Set to 100% on an auxiliary return. |
+| Pre-delay | 0–200 ms | Extra time before the early reflections and the tail. The direct signal stays in time. |
+| Early Reflections | 0–150% | Level of the geometric reflections relative to the room design. |
+| Late Reverb | 0–150% | Level of the diffuse tail. |
+| Decay Scale | 25–300% | Scales all three decay times relative to the room geometry's tuning. |
+| Bass Decay | 40–160% | Scales the low-band decay relative to Decay Scale. |
+| Treble Decay | 40–160% | Scales the high-band decay relative to Decay Scale. |
+| Low Cut | Off (0 Hz)–500 Hz | Removes bass from the return. |
+| High Cut | 1–20 kHz | Rolls off the top of the return. The upper endpoint bypasses the filter, as do settings at or above Nyquist. |
+| Stereo Width | 0–150% | Sets the wet stereo width. 0% collapses to mono and 100% preserves the room's width. |
 
-## Compilar
+Selecting a preset recalls all ten settings. Drag a slider or type an exact value beside it and press Enter. Use the chain's On/Off switch to bypass the effect.
 
-Desde la raíz de este proyecto, con un toolchain Rust compatible con el SDK (1.98.0 verificado), el destino `wasm32-unknown-unknown` y `rackforge-store` disponible en el PATH, ejecutar en PowerShell:
+## Build
+
+Install a compatible Rust toolchain, the `wasm32-unknown-unknown` target and the RackForge `rackforge-store` utility. From the project root, run in PowerShell
 
 ```powershell
+cargo test --locked
 cargo build --locked --release --target wasm32-unknown-unknown
 New-Item -ItemType Directory -Force artifacts | Out-Null
-rackforge-store pack-wasm package target/wasm32-unknown-unknown/release/rf_reverb.wasm artifacts/RF-Reverb-0.1.3.rfplugin
+rackforge-store pack-wasm package target/wasm32-unknown-unknown/release/rf_reverb.wasm artifacts/RF-Reverb-0.2.0.rfplugin
 ```
 
-El empaquetador recibe una ruta de salida nueva. La investigación acústica y el método de medición están en [investigación y diseño](docs/investigacion-y-diseno.md).
+Run `node tools/check-audio.mjs` after building to exercise the compiled audio component. Pass a previous component.wasm path as the first argument to check the original presets and saved sessions. The packer requires a new output path. The acoustics references and measurement method are in the [design notes (Spanish)](docs/investigacion-y-diseno.md).
 
-## Licencia
+## License
 
-GNU GPL versión 2 o posterior. [Licencia](LICENSE) · [Avisos](package/NOTICE.md)
+GNU GPL version 2 or later. [License](LICENSE) · [Notices](package/NOTICE.md)

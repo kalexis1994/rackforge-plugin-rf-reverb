@@ -25,12 +25,12 @@ function request(method, params = {}) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       calls.delete(id);
-      reject(new Error("RackForge tardó en responder."));
+      reject(new Error("RackForge did not respond in time."));
     }, 8000);
     calls.set(id, message => {
       clearTimeout(timer);
       if (message.ok) resolve(message.result);
-      else reject(new Error(message.error || "RackForge rechazó el cambio."));
+      else reject(new Error(message.error || "RackForge could not apply the change."));
     });
     post({ kind: "request", request_id: id, method, params });
   });
@@ -40,8 +40,8 @@ function paint(index, value) {
   const widget = widgets.get(index);
   if (!widget || !Number.isFinite(value)) return;
   widget.input.value = value;
-  widget.output.value = widget.input.value + " %";
-  widget.input.setAttribute("aria-valuetext", widget.output.value);
+  if (document.activeElement !== widget.number) widget.number.value = widget.input.value;
+  widget.input.setAttribute("aria-valuetext", formatValue(widget.input.value, widget.unit));
 }
 
 async function sendValues() {
@@ -62,11 +62,15 @@ async function sendValues() {
   }
 }
 
-function addControl(parameter) {
+function formatValue(value, unit) {
+  return unit === "%" ? value + "%" : value + " " + unit;
+}
+
+function addControl(parameter, group) {
   const fragment = document.querySelector("#control").content.cloneNode(true);
   const label = fragment.querySelector("label");
-  const input = fragment.querySelector("input");
-  const output = fragment.querySelector("output");
+  const input = fragment.querySelector('input[type="range"]');
+  const number = fragment.querySelector('input[type="number"]');
   const { index, kind } = parameter;
   input.id = parameter.id;
   input.min = kind.minimum;
@@ -75,18 +79,28 @@ function addControl(parameter) {
   input.dataset.parameterIndex = index;
   label.htmlFor = input.id;
   label.textContent = parameter.name;
-  output.setAttribute("for", input.id);
+  number.min = input.min;
+  number.max = input.max;
+  number.step = input.step;
+  number.setAttribute("aria-label", parameter.name + " value (" + kind.unit + ")");
+  fragment.querySelector(".unit").textContent = kind.unit;
   const ends = fragment.querySelectorAll(".limits span");
-  ends[0].textContent = kind.minimum + " %";
-  ends[1].textContent = kind.maximum + " %";
-  input.oninput = () => {
-    const value = input.valueAsNumber;
+  ends[0].textContent = formatValue(kind.minimum, kind.unit);
+  ends[1].textContent = formatValue(kind.maximum, kind.unit);
+  function write(value) {
     paint(index, value);
     queued.set(index, value);
     if (!sending) sending = sendValues().finally(() => { sending = null; });
+  }
+  input.oninput = () => write(input.valueAsNumber);
+  number.onchange = () => {
+    if (number.value !== "" && number.validity.valid) write(number.valueAsNumber);
+    number.value = input.value;
   };
-  document.querySelector("#controls").append(fragment);
-  widgets.set(index, { input, output });
+  number.onblur = () => { number.value = input.value; };
+  number.onkeydown = event => { if (event.key === "Enter") number.blur(); };
+  group.append(fragment);
+  widgets.set(index, { input, number, unit: kind.unit });
 }
 
 async function readValues(clearStatus = true) {
@@ -94,8 +108,17 @@ async function readValues(clearStatus = true) {
   try {
     const data = await request("plugin.parameters");
     if (revision !== reading) return;
-    for (const parameter of data.schema.parameters) {
-      if (!widgets.has(parameter.index)) addControl(parameter);
+    if (!widgets.size) {
+      for (const page of data.schema.pages) {
+        const group = document.createElement("fieldset");
+        const title = document.createElement("legend");
+        title.textContent = page.name;
+        group.append(title);
+        document.querySelector("#controls").append(group);
+        for (const parameter of data.schema.parameters.filter(p => p.page === page.id)) {
+          addControl(parameter, group);
+        }
+      }
     }
     for (const { index, value } of data.values) {
       if (!queued.has(index) && (activeIndex !== index || !clearStatus)) paint(index, value);
@@ -109,25 +132,27 @@ async function readValues(clearStatus = true) {
 }
 
 function showSelection() {
-  for (const input of programs.querySelectorAll("input")) input.checked = input.value === selected;
+  programs.value = selected ?? "";
 }
 
 function showRooms(instance) {
   const sounds = instance.sounds || [];
-  const key = JSON.stringify(sounds.map(({ id, name }) => [id, name]));
+  const banks = instance.banks || [];
+  const key = JSON.stringify([banks, sounds.map(({ id, name, bank }) => [id, name, bank])]);
   if (catalogKey !== key) {
     catalogKey = key;
-    programs.replaceChildren(...sounds.map(sound => {
-      const label = document.createElement("label");
-      const radio = document.createElement("input");
-      radio.type = "radio";
-      radio.name = "room";
-      radio.value = sound.id;
-      const name = document.createElement("span");
-      name.textContent = sound.name;
-      label.append(radio, name);
-      return label;
-    }));
+    const groups = new Map();
+    programs.replaceChildren();
+    for (const sound of sounds) {
+      const bank = banks.find(bank => bank.id === sound.bank);
+      if (bank && !groups.has(bank.id)) {
+        const group = document.createElement("optgroup");
+        group.label = bank.name;
+        programs.append(group);
+        groups.set(bank.id, group);
+      }
+      (groups.get(sound.bank) || programs).append(new Option(sound.name, sound.id));
+    }
   }
   selected = instance.selected_sound_id;
   if (!changingRoom) showSelection();
@@ -137,7 +162,7 @@ programs.onchange = async event => {
   const id = event.target.value;
   changingRoom = true;
   rooms.disabled = true;
-  for (const { input } of widgets.values()) input.disabled = true;
+  for (const { input, number } of widgets.values()) input.disabled = number.disabled = true;
   try {
     await sending;
     await request("plugin.select_sound", { sound_id: id });
@@ -148,7 +173,7 @@ programs.onchange = async event => {
   } finally {
     changingRoom = false;
     rooms.disabled = !loaded;
-    for (const { input } of widgets.values()) input.disabled = false;
+    for (const { input, number } of widgets.values()) input.disabled = number.disabled = false;
     showSelection();
   }
 };

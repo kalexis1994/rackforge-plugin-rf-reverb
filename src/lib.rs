@@ -1,46 +1,39 @@
+mod programs;
 mod room;
+use programs::*;
 use rackforge_plugin_sdk::{MidiEvent, ParameterEvent, Processor, export_processor};
-use room::{Engine, ROOMS};
-
-const FACTORY_MIX: f64 = 32.0;
+use room::Engine;
 
 struct Reverb {
     engine: Option<Engine>,
-    room: usize,
-    mix: f64,
-    decay: f64,
+    preset: usize,
+    values: Values,
 }
-
 impl Default for Reverb {
     fn default() -> Self {
         Self {
             engine: None,
-            room: 0,
-            mix: FACTORY_MIX,
-            decay: 100.0,
+            preset: 0,
+            values: DEFAULTS,
         }
     }
 }
-
 impl Reverb {
-    fn apply(&mut self, room: usize, mix: f64, decay: f64) -> bool {
-        if room >= ROOMS.len() || !(0.0..=100.0).contains(&mix) || !(50.0..=180.0).contains(&decay)
-        {
+    fn apply(&mut self, preset: usize, values: Values) -> bool {
+        let Some(program) = PRESETS.get(preset) else {
+            return false;
+        };
+        if !(0..COUNT).all(|i| (MINIMUM[i]..=MAXIMUM[i]).contains(&values[i])) {
             return false;
         }
         if let Some(engine) = &mut self.engine {
-            engine.select(room);
-            if self.decay != decay {
-                engine.set_decay(decay as f32 / 100.0);
-            }
+            engine.configure(program.space, &self.values, &values);
         }
-        self.room = room;
-        self.mix = mix;
-        self.decay = decay;
+        self.preset = preset;
+        self.values = values;
         true
     }
 }
-
 impl Processor for Reverb {
     fn prepare(&mut self, rate: f64, _: u32, inputs: u32, outputs: u32) -> bool {
         if !(8000.0..=192000.0).contains(&rate)
@@ -51,54 +44,54 @@ impl Processor for Reverb {
         }
         self.engine = Some(Engine::new(
             rate as f32,
-            self.room,
-            self.mix as f32 / 100.0,
-            self.decay as f32 / 100.0,
+            PRESETS[self.preset].space,
+            &self.values,
         ));
         true
     }
     fn reset(&mut self) {
         if let Some(engine) = &mut self.engine {
-            engine.reset(self.room, self.mix as f32 / 100.0);
+            engine.reset();
         }
     }
     fn load_preset(&mut self, id: &str) -> bool {
-        ROOMS
+        PRESETS
             .iter()
-            .position(|r| r.id == id)
-            .is_some_and(|room| self.apply(room, FACTORY_MIX, 100.0))
+            .position(|p| p.id == id)
+            .is_some_and(|i| self.apply(i, PRESETS[i].values))
     }
     fn set_parameter(&mut self, index: u32, value: f64) -> bool {
-        match index {
-            0 => self.apply(self.room, value, self.decay),
-            1 => self.apply(self.room, self.mix, value),
-            _ => false,
-        }
+        let mut values = self.values;
+        let Some(slot) = values.get_mut(index as usize) else {
+            return false;
+        };
+        *slot = value;
+        self.apply(self.preset, values)
     }
     fn get_parameter(&self, index: u32) -> Option<f64> {
-        match index {
-            0 => Some(self.mix),
-            1 => Some(self.decay),
-            _ => None,
-        }
+        self.values.get(index as usize).copied()
     }
     fn save_state(&self, dest: &mut [u8]) -> Option<usize> {
-        let data = dest.get_mut(..18)?;
-        data[0] = 1;
-        data[1] = self.room as u8;
-        data[2..10].copy_from_slice(&self.mix.to_le_bytes());
-        data[10..18].copy_from_slice(&self.decay.to_le_bytes());
-        Some(18)
+        let data = dest.get_mut(..2 + 8 * COUNT)?;
+        data[0] = 2;
+        data[1] = self.preset as u8;
+        for (chunk, value) in data[2..].chunks_exact_mut(8).zip(self.values) {
+            chunk.copy_from_slice(&value.to_le_bytes());
+        }
+        Some(data.len())
     }
     fn load_state(&mut self, data: &[u8]) -> bool {
-        if data.len() != 18 || data[0] != 1 {
-            return false;
+        // Keep the manifest state family compatible so the host forwards older blobs.
+        match data.first() {
+            Some(1) if data.len() == 18 && data[1] < 3 => (),
+            Some(2) if data.len() == 2 + 8 * COUNT => (),
+            _ => return false,
         }
-        self.apply(
-            data[1] as usize,
-            f64::from_le_bytes(data[2..10].try_into().unwrap()),
-            f64::from_le_bytes(data[10..18].try_into().unwrap()),
-        )
+        let mut values = DEFAULTS;
+        for (chunk, value) in data[2..].chunks_exact(8).zip(&mut values) {
+            *value = f64::from_le_bytes(chunk.try_into().unwrap());
+        }
+        self.apply(data[1] as usize, values)
     }
     fn process(
         &mut self,
@@ -122,7 +115,7 @@ impl Processor for Reverb {
                 output.fill(0.0);
                 return;
             };
-            let [l, r] = engine.tick([left, right], self.mix as f32 / 100.0);
+            let [l, r] = engine.tick([left, right]);
             let out = frame * outputs as usize;
             if outputs == 1 {
                 output[out] = (l + r) * 0.5;

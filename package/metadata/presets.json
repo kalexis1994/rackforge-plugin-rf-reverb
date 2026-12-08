@@ -3,35 +3,131 @@
   "banks": [
     {
       "id": "factory",
-      "name": "Salas",
+      "name": "Studios",
       "order": 0
+    },
+    {
+      "id": "halls",
+      "name": "Concert Halls",
+      "order": 1
+    },
+    {
+      "id": "chambers",
+      "name": "Chambers",
+      "order": 2
+    },
+    {
+      "id": "large_spaces",
+      "name": "Large Spaces",
+      "order": 3
     }
   ],
   "presets": [
     {
       "id": "estudio_cercano",
-      "name": "Estudio cercano",
+      "name": "Close Studio",
       "order": 0,
       "bank": "factory",
-      "category": "Room",
+      "category": "Studios",
       "editable": false,
       "tags": []
     },
     {
       "id": "sala_calida",
-      "name": "Sala cálida",
+      "name": "Warm Hall",
       "order": 1,
-      "bank": "factory",
-      "category": "Room",
+      "bank": "halls",
+      "category": "Concert Halls",
       "editable": false,
       "tags": []
     },
     {
       "id": "sala_brillante",
-      "name": "Sala brillante",
+      "name": "Bright Hall",
       "order": 2,
+      "bank": "halls",
+      "category": "Concert Halls",
+      "editable": false,
+      "tags": []
+    },
+    {
+      "id": "tracking_room",
+      "name": "Tracking Room",
+      "order": 3,
       "bank": "factory",
-      "category": "Room",
+      "category": "Studios",
+      "editable": false,
+      "tags": []
+    },
+    {
+      "id": "live_room",
+      "name": "Live Room",
+      "order": 4,
+      "bank": "factory",
+      "category": "Studios",
+      "editable": false,
+      "tags": []
+    },
+    {
+      "id": "vocal_booth",
+      "name": "Vocal Booth",
+      "order": 5,
+      "bank": "factory",
+      "category": "Studios",
+      "editable": false,
+      "tags": []
+    },
+    {
+      "id": "recital_room",
+      "name": "Recital Room",
+      "order": 6,
+      "bank": "chambers",
+      "category": "Chambers",
+      "editable": false,
+      "tags": []
+    },
+    {
+      "id": "wood_chamber",
+      "name": "Wood Chamber",
+      "order": 7,
+      "bank": "chambers",
+      "category": "Chambers",
+      "editable": false,
+      "tags": []
+    },
+    {
+      "id": "stone_chapel",
+      "name": "Stone Chapel",
+      "order": 8,
+      "bank": "chambers",
+      "category": "Chambers",
+      "editable": false,
+      "tags": []
+    },
+    {
+      "id": "orchestral_stage",
+      "name": "Orchestral Stage",
+      "order": 9,
+      "bank": "halls",
+      "category": "Concert Halls",
+      "editable": false,
+      "tags": []
+    },
+    {
+      "id": "velvet_hall",
+      "name": "Velvet Hall",
+      "order": 10,
+      "bank": "halls",
+      "category": "Concert Halls",
+      "editable": false,
+      "tags": []
+    },
+    {
+      "id": "cathedral_nave",
+      "name": "Cathedral Nave",
+      "order": 11,
+      "bank": "large_spaces",
+      "category": "Large Spaces",
       "editable": false,
       "tags": []
     }

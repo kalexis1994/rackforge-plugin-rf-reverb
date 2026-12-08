@@ -2,18 +2,33 @@
   "schema_version": 1,
   "pages": [
     {
-      "id": "room",
-      "name": "Sala",
+      "id": "space",
+      "name": "Space",
       "order": 0
+    },
+    {
+      "id": "tail",
+      "name": "Decay",
+      "order": 1
+    },
+    {
+      "id": "tone",
+      "name": "Return Filters",
+      "order": 2
+    },
+    {
+      "id": "output",
+      "name": "Output",
+      "order": 3
     }
   ],
   "parameters": [
     {
       "id": "mix",
-      "name": "Mezcla",
+      "name": "Mix",
       "index": 0,
       "order": 0,
-      "page": "room",
+      "page": "output",
       "suggested_control": "knob",
       "flags": {
         "automatable": true,
@@ -33,10 +48,10 @@
     },
     {
       "id": "decay",
-      "name": "Duración relativa",
+      "name": "Decay Scale",
       "index": 1,
       "order": 1,
-      "page": "room",
+      "page": "tail",
       "suggested_control": "knob",
       "flags": {
         "automatable": true,
@@ -46,12 +61,196 @@
       },
       "kind": {
         "type": "float",
-        "minimum": 50,
-        "maximum": 180,
+        "minimum": 25,
+        "maximum": 300,
         "default": 100,
         "step": 1,
         "taper": "linear",
         "unit": "%"
+      }
+    },
+    {
+      "id": "pre_delay",
+      "name": "Pre-delay",
+      "index": 2,
+      "order": 2,
+      "page": "space",
+      "suggested_control": "knob",
+      "flags": {
+        "automatable": true,
+        "advanced": false,
+        "modulatable": false,
+        "read_only": false
+      },
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 200,
+        "default": 0,
+        "step": 1,
+        "taper": "linear",
+        "unit": "ms"
+      }
+    },
+    {
+      "id": "early",
+      "name": "Early Reflections",
+      "index": 3,
+      "order": 3,
+      "page": "space",
+      "suggested_control": "knob",
+      "flags": {
+        "automatable": true,
+        "advanced": false,
+        "modulatable": false,
+        "read_only": false
+      },
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 150,
+        "default": 100,
+        "step": 1,
+        "taper": "linear",
+        "unit": "%"
+      }
+    },
+    {
+      "id": "late",
+      "name": "Late Reverb",
+      "index": 4,
+      "order": 4,
+      "page": "tail",
+      "suggested_control": "knob",
+      "flags": {
+        "automatable": true,
+        "advanced": false,
+        "modulatable": false,
+        "read_only": false
+      },
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 150,
+        "default": 100,
+        "step": 1,
+        "taper": "linear",
+        "unit": "%"
+      }
+    },
+    {
+      "id": "width",
+      "name": "Stereo Width",
+      "index": 5,
+      "order": 5,
+      "page": "output",
+      "suggested_control": "knob",
+      "flags": {
+        "automatable": true,
+        "advanced": false,
+        "modulatable": false,
+        "read_only": false
+      },
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 150,
+        "default": 100,
+        "step": 1,
+        "taper": "linear",
+        "unit": "%"
+      }
+    },
+    {
+      "id": "bass_decay",
+      "name": "Bass Decay",
+      "index": 6,
+      "order": 6,
+      "page": "tail",
+      "suggested_control": "knob",
+      "flags": {
+        "automatable": true,
+        "advanced": false,
+        "modulatable": false,
+        "read_only": false
+      },
+      "kind": {
+        "type": "float",
+        "minimum": 40,
+        "maximum": 160,
+        "default": 100,
+        "step": 1,
+        "taper": "linear",
+        "unit": "%"
+      }
+    },
+    {
+      "id": "treble_decay",
+      "name": "Treble Decay",
+      "index": 7,
+      "order": 7,
+      "page": "tail",
+      "suggested_control": "knob",
+      "flags": {
+        "automatable": true,
+        "advanced": false,
+        "modulatable": false,
+        "read_only": false
+      },
+      "kind": {
+        "type": "float",
+        "minimum": 40,
+        "maximum": 160,
+        "default": 100,
+        "step": 1,
+        "taper": "linear",
+        "unit": "%"
+      }
+    },
+    {
+      "id": "low_cut",
+      "name": "Low Cut",
+      "index": 8,
+      "order": 8,
+      "page": "tone",
+      "suggested_control": "knob",
+      "flags": {
+        "automatable": true,
+        "advanced": false,
+        "modulatable": false,
+        "read_only": false
+      },
+      "kind": {
+        "type": "float",
+        "minimum": 0,
+        "maximum": 500,
+        "default": 0,
+        "step": 1,
+        "taper": "linear",
+        "unit": "Hz"
+      }
+    },
+    {
+      "id": "high_cut",
+      "name": "High Cut",
+      "index": 9,
+      "order": 9,
+      "page": "tone",
+      "suggested_control": "knob",
+      "flags": {
+        "automatable": true,
+        "advanced": false,
+        "modulatable": false,
+        "read_only": false
+      },
+      "kind": {
+        "type": "float",
+        "minimum": 1000,
+        "maximum": 20000,
+        "default": 20000,
+        "step": 1,
+        "taper": "linear",
+        "unit": "Hz"
       }
     }
   ]
