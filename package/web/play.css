@@ -8,9 +8,16 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
-main { max-width: 720px; margin: auto; padding: 10px clamp(14px, 4vw, 32px) 18px; }
-header { border-bottom: 1px solid #35505a; margin-bottom: 14px; }
-header img { display: block; width: min(100%, 320px); height: auto; }
+main { max-width: 940px; margin: auto; padding: 0 clamp(12px, 3vw, 24px) 16px; }
+header {
+  display: flex; align-items: flex-end;
+  min-height: clamp(90px, 18vw, 150px); padding: 16px clamp(15px, 3vw, 26px);
+  margin: 0 calc(-1 * clamp(12px, 3vw, 24px)) 15px;
+  background: linear-gradient(90deg, #08121999, transparent 70%),
+    url("room-art.webp") center 48% / cover;
+  border-bottom: 1px solid #856d4b;
+}
+h1 { margin: 0; font-size: clamp(26px, 5vw, 43px); font-weight: 580; letter-spacing: -.045em; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 legend { padding: 0; margin-bottom: 8px; font-size: .82rem; font-weight: 600; color: var(--muted); }
 #programs { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -24,7 +31,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: .82rem; font-weight: 600; co
 #programs input:checked + span { background: var(--gold); color: #20282b; border-color: var(--gold); font-weight: 650; }
 #programs input:focus-visible + span, input[type=range]:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 #controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
-.control { min-width: 0; }
+.control { min-width: 0; padding: 12px 14px; border: 1px solid #35484e; border-radius: 7px; background: linear-gradient(140deg,#1c3039,#162730); }
 .reading, .limits { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .reading label { font-size: .98rem; font-weight: 550; }
 output { font-variant-numeric: tabular-nums; color: var(--gold); font-size: 1.1rem; white-space: nowrap; }

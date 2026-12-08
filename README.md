@@ -20,7 +20,7 @@ Desde la raíz de este proyecto, con un toolchain Rust compatible con el SDK (1.
 ```powershell
 cargo build --locked --release --target wasm32-unknown-unknown
 New-Item -ItemType Directory -Force artifacts | Out-Null
-rackforge-store pack-wasm package target/wasm32-unknown-unknown/release/rf_reverb.wasm artifacts/RF-Reverb-0.1.1.rfplugin
+rackforge-store pack-wasm package target/wasm32-unknown-unknown/release/rf_reverb.wasm artifacts/RF-Reverb-0.1.2.rfplugin
 ```
 
 El empaquetador recibe una ruta de salida nueva. La investigación acústica y el método de medición están en [investigación y diseño](docs/investigacion-y-diseno.md).
